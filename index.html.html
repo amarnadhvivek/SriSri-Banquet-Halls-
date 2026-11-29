@@ -37,49 +37,55 @@ dialog{width:min(560px,96vw);max-height:92vh;border:1px solid var(--bd);border-r
 <header><h1>🏛 Sri Sri Banquet Halls – Management Application</h1><div class="mu" id="who"></div><nav id="nav"></nav></header>
 <main id="app"><p class="mu">Loading…</p></main>
 <dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 (()=>{
-const LS=localStorage,K='ssbh:',$=s=>document.querySelector(s);
-const rd=c=>{try{return JSON.parse(LS.getItem(K+c))||{}}catch(e){return{}}},L={};
-const notify=c=>(L[c]||[]).forEach(f=>f());
-addEventListener('storage',e=>{if(e.key&&e.key.startsWith(K))notify(e.key.slice(K.length))});
-const snap=(c,id)=>{const o=rd(c);return id?{exists:id in o,data:()=>o[id]}:{docs:Object.values(o).map(v=>({data:()=>v}))}};
+const SB_URL='https://iouyvnswujbsntsgcetl.supabase.co',SB_KEY='sb_publishable_OhfJVG_SHw5WmOxca2GsCg_yvSEfrVz',K='ssbh:',$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const fail=m=>{let b=$('#cerr');if(!b){b=document.createElement('div');b.id='cerr';b.className='warn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:100';document.body.appendChild(b)}b.textContent=m};
+const never=()=>new Promise(()=>{});
+let C={};const L={};const notify=c=>(L[c]||[]).forEach(f=>f());
+async function loadAll(poll){let rows=[],from=0;for(;;){const{data,error}=await sb.from('app_records').select('coll,id,data').order('coll').order('id').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break;from+=1000}
+ const n={};rows.forEach(r=>(n[r.coll]=n[r.coll]||{})[r.id]=r.data);if(!poll){C=n;return}
+ for(const c of new Set([...Object.keys(C),...Object.keys(n)]))if(JSON.stringify(C[c]||{})!=JSON.stringify(n[c]||{})){C[c]=n[c]||{};notify(c)}}
+const snap=(c,id)=>{const o=C[c]||{};return id?{exists:id in o,data:()=>o[id]}:{docs:Object.values(o).map(v=>({data:()=>v}))}};
 const sub=(c,id,f)=>{const g=()=>f(snap(c,id));(L[c]=L[c]||[]).push(g);g()};
 const db={collection:c=>({onSnapshot:f=>sub(c,0,f),doc:id=>({
- set:async d=>{const o=rd(c);o[id]=JSON.parse(JSON.stringify(d));LS.setItem(K+c,JSON.stringify(o));notify(c);return d},
- delete:async()=>{const o=rd(c);delete o[id];LS.setItem(K+c,JSON.stringify(o));notify(c)},
+ set:async d=>{const v=JSON.parse(JSON.stringify(d)),{error}=await sb.from('app_records').upsert({coll:c,id,data:v,updated_at:new Date().toISOString()});if(error)throw error;(C[c]=C[c]||{})[id]=v;notify(c);return d},
+ delete:async()=>{const{error}=await sb.from('app_records').delete().eq('coll',c).eq('id',id);if(error)throw error;if(C[c])delete C[c][id];notify(c)},
  onSnapshot:f=>sub(c,id,f)})})};
-const assets={upload:async f=>{if(f.size>1.5*1048576)throw new Error('File too large (max 1.5 MB in this version)');
- const url=await new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});return{id:Date.now().toString(36),url}}};
+const assets={upload:async f=>{if(f.size>10*1048576)throw new Error('File too large (max 10 MB)');const p=Date.now().toString(36)+'-'+f.name.replace(/[^\w.\-]/g,'_'),{error}=await sb.storage.from('attachments').upload(p,f);if(error)throw error;return{id:p,url:sb.storage.from('attachments').getPublicUrl(p).data.publicUrl}}};
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
-document.addEventListener('click',async e=>{const a=e.target.closest('a[href^="data:"]');if(!a)return;e.preventDefault();const b=await (await fetch(a.href)).blob();open(URL.createObjectURL(b),'_blank')});
 const H=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ssbh|'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const auth=()=>{try{return JSON.parse(LS.getItem(K+'auth'))}catch(e){return null}},setAuth=a=>LS.setItem(K+'auth',JSON.stringify(a));
+const users=async()=>{const{data,error}=await sb.from('app_users').select('name,role,pin_hash');if(error)throw error;return data};
 let sess=null;try{sess=JSON.parse(sessionStorage.getItem(K+'s'))}catch(e){}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const login=new Promise(res=>{
- if(sess&&auth()&&auth().users.some(u=>u.name==sess.name))return res(sess);
- const a=auth(),g=document.createElement('div');g.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center;padding:16px';
+const login=(async()=>{let us;try{us=await users()}catch(e){fail('Cannot connect to Supabase: '+(e.message||e)+'. Check the internet and that the SQL setup was run.');return never()}
+ if(sess&&us.some(u=>u.name==sess.name&&u.role==sess.role))return sess;
+ return new Promise(res=>{const first=!us.length,g=document.createElement('div');g.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center;padding:16px';
  const box=h=>`<div class="card" style="width:min(380px,100%)"><h2 style="margin:0 0 4px;color:var(--ac)">Sri Sri Banquet Halls</h2>${h}<div id="gm"></div></div>`;
- g.innerHTML=a?box(`<label>Name<select id="gn">${a.users.map(u=>`<option>${esc(u.name)}</option>`).join('')}</select></label><label>PIN<input id="gp" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><button class="p" id="go" style="width:100%;margin-top:12px">Sign in</button>`)
- :box(`<p class="mu">First-time setup. Create the owner account.</p><label>Your name<input id="gn"></label><label>Choose a 6-digit PIN<input id="gp" type="password" inputmode="numeric" maxlength="6"></label><button class="p" id="go" style="width:100%;margin-top:12px">Create owner</button>`);
+ g.innerHTML=first?box(`<p class="mu">First-time setup. Create the owner account.</p><label>Your name<input id="gn"></label><label>Choose a 6-digit PIN<input id="gp" type="password" inputmode="numeric" maxlength="6"></label><button class="p" id="go" style="width:100%;margin-top:12px">Create owner</button>`)
+ :box(`<label>Name<select id="gn">${us.map(u=>`<option>${esc(u.name)}</option>`).join('')}</select></label><label>PIN<input id="gp" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><button class="p" id="go" style="width:100%;margin-top:12px">Sign in</button>`);
  document.body.appendChild(g);let bad=0,lock=0;const msg=t=>$('#gm').innerHTML=`<div class="warn">${t}</div>`;
  $('#go').onclick=async()=>{const n=$('#gn').value.trim(),p=$('#gp').value;if(Date.now()<lock)return msg('Too many wrong tries. Wait 30 seconds.');
   if(!/^\d{6}$/.test(p))return msg('PIN must be 6 digits.');const h=await H(p);
-  if(!a){if(!n)return msg('Enter your name.');const na={users:[{name:n,role:'Owner',h}]};setAuth(na);sess={name:n,role:'Owner'}}
-  else{const u=a.users.find(x=>x.name==n);if(!u||u.h!=h){if(++bad>=5){bad=0;lock=Date.now()+30000}return msg('Wrong PIN.')}sess={name:u.name,role:u.role}}
+  try{if(first){if(!n)return msg('Enter your name.');const{error}=await sb.from('app_users').insert({name:n,role:'Owner',pin_hash:h});if(error)throw error;sess={name:n,role:'Owner'}}
+  else{const u=(await users()).find(x=>x.name==n);if(!u||u.pin_hash!=h){if(++bad>=5){bad=0;lock=Date.now()+30000}return msg('Wrong PIN.')}sess={name:u.name,role:u.role}}}catch(e){return msg('Error: '+esc(e.message||e))}
   sessionStorage.setItem(K+'s',JSON.stringify(sess));g.remove();res(sess)};
- g.addEventListener('keydown',e=>e.key=='Enter'&&$('#go').click())});
+ g.addEventListener('keydown',e=>e.key=='Enter'&&$('#go').click())})})();
+const ready=login.then(async s=>{try{await loadAll();sb.channel('rec').on('postgres_changes',{event:'*',schema:'public',table:'app_records'},p=>{const r=p.eventType=='DELETE'?p.old:p.new;if(!r||!r.coll)return;if(p.eventType=='DELETE'){if(C[r.coll])delete C[r.coll][r.id]}else(C[r.coll]=C[r.coll]||{})[r.id]=r.data;notify(r.coll)}).subscribe();
+ setInterval(()=>loadAll(true).catch(()=>{}),20000)}catch(e){fail('Cannot load data: '+(e.message||e));return never()}return s});
 login.then(s=>{const h=document.querySelector('header'),b=document.createElement('div');b.className='bar noprint';b.style.margin='4px 0 0';
  b.innerHTML=(s.role=='Owner'?'<button class="s" id="um">👤 Users</button>':'')+'<button class="s" id="lo">Log out</button>';h.appendChild(b);
  $('#lo').onclick=()=>{sessionStorage.removeItem(K+'s');location.reload()};
- if($('#um'))$('#um').onclick=async()=>{const a=auth(),act=(prompt('Users: '+a.users.map(u=>u.name+' ('+u.role+')').join(', ')+'\n\nType: add, reset or remove')||'').toLowerCase();if(!act)return;
-  const n=(prompt('Person name')||'').trim();if(!n)return;const u=a.users.find(x=>x.name.toLowerCase()==n.toLowerCase());
-  if(act=='remove'){if(!u||(u.role=='Owner'&&a.users.filter(x=>x.role=='Owner').length<2))return alert('Cannot remove this user.');a.users=a.users.filter(x=>x!=u)}
+ if($('#um'))$('#um').onclick=async()=>{try{const us=await users(),act=(prompt('Users: '+us.map(u=>u.name+' ('+u.role+')').join(', ')+'\n\nType: add, reset or remove')||'').toLowerCase();if(!act)return;
+  const n=(prompt('Person name')||'').trim();if(!n)return;const u=us.find(x=>x.name.toLowerCase()==n.toLowerCase());let r;
+  if(act=='remove'){if(!u||(u.role=='Owner'&&us.filter(x=>x.role=='Owner').length<2))return alert('Cannot remove this user.');r=await sb.from('app_users').delete().eq('name',u.name)}
   else if(act=='add'||act=='reset'){const p=prompt('6-digit PIN');if(!/^\d{6}$/.test(p||''))return alert('PIN must be 6 digits.');const h=await H(p);
-   if(act=='add'){if(u)return alert('That name already exists.');a.users.push({name:n,role:confirm('OK = Owner, Cancel = Manager')?'Owner':'Manager',h})}else if(u)u.h=h;else return alert('Name not found.')}else return;
-  setAuth(a);alert('Done.')}});
-window.claude={use:async n=>{const s=await login;return{db,assets,downloads,user:{me:async()=>({name:s.name,id:s.name}),canEdit:async()=>s.role=='Owner',isOwner:async()=>s.role=='Owner'}}[n]}};
+   if(act=='add'){if(u)return alert('That name already exists.');r=await sb.from('app_users').insert({name:n,role:confirm('OK = Owner, Cancel = Manager')?'Owner':'Manager',pin_hash:h})}else{if(!u)return alert('Name not found.');r=await sb.from('app_users').update({pin_hash:h}).eq('name',u.name)}}else return;
+  if(r.error)throw r.error;alert('Done.')}catch(e){alert('Error: '+(e.message||e))}}});
+document.addEventListener('click',async e=>{const a=e.target.closest('a[href^="data:"]');if(!a)return;e.preventDefault();open(URL.createObjectURL(await (await fetch(a.href)).blob()),'_blank')});
+window.claude={use:async n=>{const s=await ready;return{db,assets,downloads,user:{me:async()=>({name:s.name,id:s.name}),canEdit:async()=>s.role=='Owner',isOwner:async()=>s.role=='Owner'}}[n]}};
 })();
 </script>
 <script>
