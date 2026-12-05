@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sri Sri Banquet Halls – Management Application</title>
+<style>
+:root{--bg:#f6f4f0;--card:#fff;--tx:#1d1b18;--mu:#6b655c;--bd:#e2ddd4;--ac:#7a1f3d;--ac2:#fbeef2;--ok:#1f7a4d;--wa:#b36b00;--er:#c0262d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16140f;--card:#211e18;--tx:#f0ece4;--mu:#a49d90;--bd:#38332a;--ac:#e0839f;--ac2:#33202a;--ok:#5fcf97;--wa:#f0b04a;--er:#ff7a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16140f;--card:#211e18;--tx:#f0ece4;--mu:#a49d90;--bd:#38332a;--ac:#e0839f;--ac2:#33202a;--ok:#5fcf97;--wa:#f0b04a;--er:#ff7a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);z-index:5;padding:8px 12px}
+header h1{font-size:17px;margin:0 0 6px;color:var(--ac)}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{white-space:nowrap}
+main{max-width:1100px;margin:0 auto;padding:12px}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.p,nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}button.s{padding:3px 8px;font-size:13px}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px}
+label{display:block;font-size:13px;color:var(--mu);margin-top:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.kpi b{display:block;font-size:20px}.kpi span{color:var(--mu);font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar>*{width:auto;flex:0 1 auto}.bar input{min-width:140px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px}
+.r{text-align:right}.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--ac2);color:var(--ac)}
+.ok{color:var(--ok)}.wa{color:var(--wa)}.er{color:var(--er)}.mu{color:var(--mu)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal .h{font-size:12px;color:var(--mu);text-align:center}
+.day{min-height:78px;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px;cursor:pointer;overflow:hidden}.day.t{border-color:var(--ac)}.day.o{opacity:.45}
+.ev{font-size:11px;background:var(--ac2);color:var(--ac);border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.x{background:var(--er);color:#fff}.ev.c{text-decoration:line-through;opacity:.6}
+dialog{width:min(560px,96vw);max-height:92vh;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);padding:14px}
+.warn{background:var(--er);color:#fff;border-radius:8px;padding:8px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.day{min-height:54px}.ev{font-size:10px}}
+@media print{header,.noprint{display:none!important}body{background:#fff;color:#000}.card{border-color:#999}}
+</style></head><body>
+<header><h1>🏛 Sri Sri Banquet Halls – Management Application</h1><div class="mu" id="who"></div><nav id="nav"></nav></header>
+<main id="app"><p class="mu">Loading…</p></main>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(()=>{
+const SB_URL='https://iouyvnswujbsntsgcetl.supabase.co',SB_KEY='sb_publishable_OhfJVG_SHw5WmOxca2GsCg_yvSEfrVz',K='ssbh:',$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const fail=m=>{let b=$('#cerr');if(!b){b=document.createElement('div');b.id='cerr';b.className='warn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:100';document.body.appendChild(b)}b.textContent=m};
+const never=()=>new Promise(()=>{});
+let C={};const L={};const notify=c=>(L[c]||[]).forEach(f=>f());
+async function loadAll(poll){let rows=[],from=0;for(;;){const{data,error}=await sb.from('app_records').select('coll,id,data').order('coll').order('id').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break;from+=1000}
+ const n={};rows.forEach(r=>(n[r.coll]=n[r.coll]||{})[r.id]=r.data);if(!poll){C=n;return}
+ for(const c of new Set([...Object.keys(C),...Object.keys(n)]))if(JSON.stringify(C[c]||{})!=JSON.stringify(n[c]||{})){C[c]=n[c]||{};notify(c)}}
+const snap=(c,id)=>{const o=C[c]||{};return id?{exists:id in o,data:()=>o[id]}:{docs:Object.values(o).map(v=>({data:()=>v}))}};
+const sub=(c,id,f)=>{const g=()=>f(snap(c,id));(L[c]=L[c]||[]).push(g);g()};
+const db={collection:c=>({onSnapshot:f=>sub(c,0,f),doc:id=>({
+ set:async d=>{const v=JSON.parse(JSON.stringify(d)),{error}=await sb.from('app_records').upsert({coll:c,id,data:v,updated_at:new Date().toISOString()});if(error)throw error;(C[c]=C[c]||{})[id]=v;notify(c);return d},
+ delete:async()=>{const{error}=await sb.from('app_records').delete().eq('coll',c).eq('id',id);if(error)throw error;if(C[c])delete C[c][id];notify(c)},
+ onSnapshot:f=>sub(c,id,f)})})};
+const assets={upload:async f=>{if(f.size>10*1048576)throw new Error('File too large (max 10 MB)');const p=Date.now().toString(36)+'-'+f.name.replace(/[^\w.\-]/g,'_'),{error}=await sb.storage.from('attachments').upload(p,f);if(error)throw error;return{id:p,url:sb.storage.from('attachments').getPublicUrl(p).data.publicUrl}}};
+const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
+const H=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ssbh|'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const users=async()=>{const{data,error}=await sb.from('app_users').select('name,role,pin_hash');if(error)throw error;return data};
+let sess=null;try{sess=JSON.parse(sessionStorage.getItem(K+'s'))}catch(e){}
+const login=(async()=>{let us;try{us=await users()}catch(e){fail('Cannot connect to Supabase: '+(e.message||e)+'. Check the internet and that the SQL setup was run.');return never()}
+ if(sess&&us.some(u=>u.name==sess.name&&u.role==sess.role))return sess;
+ return new Promise(res=>{const first=!us.length,g=document.createElement('div');g.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center;padding:16px';
+ const box=h=>`<div class="card" style="width:min(380px,100%)"><h2 style="margin:0 0 4px;color:var(--ac)">Sri Sri Banquet Halls</h2>${h}<div id="gm"></div></div>`;
+ g.innerHTML=first?box(`<p class="mu">First-time setup. Create the owner account.</p><label>Your name<input id="gn"></label><label>Choose a 6-digit PIN<input id="gp" type="password" inputmode="numeric" maxlength="6"></label><button class="p" id="go" style="width:100%;margin-top:12px">Create owner</button>`)
+ :box(`<label>Name<select id="gn">${us.map(u=>`<option>${esc(u.name)}</option>`).join('')}</select></label><label>PIN<input id="gp" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><button class="p" id="go" style="width:100%;margin-top:12px">Sign in</button>`);
+ document.body.appendChild(g);let bad=0,lock=0;const msg=t=>$('#gm').innerHTML=`<div class="warn">${t}</div>`;
+ $('#go').onclick=async()=>{const n=$('#gn').value.trim(),p=$('#gp').value;if(Date.now()<lock)return msg('Too many wrong tries. Wait 30 seconds.');
+  if(!/^\d{6}$/.test(p))return msg('PIN must be 6 digits.');const h=await H(p);
+  try{if(first){if(!n)return msg('Enter your name.');const{error}=await sb.from('app_users').insert({name:n,role:'Owner',pin_hash:h});if(error)throw error;sess={name:n,role:'Owner'}}
+  else{const u=(await users()).find(x=>x.name==n);if(!u||u.pin_hash!=h){if(++bad>=5){bad=0;lock=Date.now()+30000}return msg('Wrong PIN.')}sess={name:u.name,role:u.role}}}catch(e){return msg('Error: '+esc(e.message||e))}
+  sessionStorage.setItem(K+'s',JSON.stringify(sess));g.remove();res(sess)};
+ g.addEventListener('keydown',e=>e.key=='Enter'&&$('#go').click())})})();
+const ready=login.then(async s=>{try{await loadAll();sb.channel('rec').on('postgres_changes',{event:'*',schema:'public',table:'app_records'},p=>{const r=p.eventType=='DELETE'?p.old:p.new;if(!r||!r.coll)return;if(p.eventType=='DELETE'){if(C[r.coll])delete C[r.coll][r.id]}else(C[r.coll]=C[r.coll]||{})[r.id]=r.data;notify(r.coll)}).subscribe();
+ setInterval(()=>loadAll(true).catch(()=>{}),20000)}catch(e){fail('Cannot load data: '+(e.message||e));return never()}return s});
+login.then(s=>{const h=document.querySelector('header'),b=document.createElement('div');b.className='bar noprint';b.style.margin='4px 0 0';
+ b.innerHTML=(s.role=='Owner'?'<button class="s" id="um">👤 Users</button>':'')+'<button class="s" id="lo">Log out</button>';h.appendChild(b);
+ $('#lo').onclick=()=>{sessionStorage.removeItem(K+'s');location.reload()};
+ if($('#um'))$('#um').onclick=async()=>{try{const us=await users(),act=(prompt('Users: '+us.map(u=>u.name+' ('+u.role+')').join(', ')+'\n\nType: add, reset or remove')||'').toLowerCase();if(!act)return;
+  const n=(prompt('Person name')||'').trim();if(!n)return;const u=us.find(x=>x.name.toLowerCase()==n.toLowerCase());let r;
+  if(act=='remove'){if(!u||(u.role=='Owner'&&us.filter(x=>x.role=='Owner').length<2))return alert('Cannot remove this user.');r=await sb.from('app_users').delete().eq('name',u.name)}
+  else if(act=='add'||act=='reset'){const p=prompt('6-digit PIN');if(!/^\d{6}$/.test(p||''))return alert('PIN must be 6 digits.');const h=await H(p);
+   if(act=='add'){if(u)return alert('That name already exists.');r=await sb.from('app_users').insert({name:n,role:confirm('OK = Owner, Cancel = Manager')?'Owner':'Manager',pin_hash:h})}else{if(!u)return alert('Name not found.');r=await sb.from('app_users').update({pin_hash:h}).eq('name',u.name)}}else return;
+  if(r.error)throw r.error;alert('Done.')}catch(e){alert('Error: '+(e.message||e))}}});
+document.addEventListener('click',async e=>{const a=e.target.closest('a[href^="data:"]');if(!a)return;e.preventDefault();open(URL.createObjectURL(await (await fetch(a.href)).blob()),'_blank')});
+window.claude={use:async n=>{const s=await ready;return{db,assets,downloads,user:{me:async()=>({name:s.name,id:s.name}),canEdit:async()=>s.role=='Owner',isOwner:async()=>s.role=='Owner'}}[n]}};
+})();
+</script>
+<script>
+const CATS=['Vegetables','Chicken','Mutton','Spices','Groceries','Dairy','Gas / Fuel','Ironing / Laundry','Utilities','Other'];
+const STAT=['inquiry','confirmed','completed','cancelled'],METH=['Cash','UPI','Bank transfer','Cheque','Card'];
+const TABS=['Dashboard','Calendar','Bookings','Expenses','Vendors','Payments','Salaries and Rent','Partners','Report','Data'],OWN=['Salaries and Rent','Partners','Report','Data'];
+const S={bookings:[],expenses:[],vendors:[],payments:[],withdrawals:[],audit:[],payroll:[],cfg:{rates:[400,500,600,700,800,900,1000],addons:['Photography','Car entrance','Decoration','Sound / DJ','Stage flowers'],halls:['Main Hall','Mini Hall'],partners:[{name:'Partner A',pct:30},{name:'Partner B',pct:20},{name:'Partner C',pct:50}]}};
+let owner=false,db,assets,dl,me='',tab='Dashboard',cal={mode:'month',d:null},month='',basis='accrual',F={};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=p=>'₹'+((p||0)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),P=v=>Math.round((parseFloat(v)||0)*100),sum=a=>a.reduce((x,y)=>x+y,0);
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());month=today.slice(0,7);cal.d=today;
+const fd=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'';
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const opt=(a,v)=>a.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${k==v?' selected':''}>${esc(l)}</option>`}).join('');
+const vend=id=>(S.vendors.find(v=>v.id==id)||{}).name||'—';
+const btot=b=>(b.amount||0)+(b.extra||0),brec=b=>sum(S.payments.filter(p=>p.kind=='in'&&p.ref==b.id).map(p=>p.amt)),bbal=b=>btot(b)-brec(b);
+const epaid=e=>sum(S.payments.filter(p=>p.kind=='out'&&p.ref==e.id).map(p=>p.amt)),edue=e=>e.total-epaid(e);
+const est=e=>edue(e)<=0?'paid':epaid(e)>0?'partly paid':'unpaid';
+const live=b=>b.status!='cancelled'&&b.status!='inquiry';
+function conflicts(b){return S.bookings.filter(o=>o.id!=b.id&&o.status!='cancelled'&&b.status!='cancelled'&&o.date==b.date&&o.hall==b.hall&&o.start<b.end&&b.start<o.end)}
+const clash=new Set();function calcClash(){clash.clear();S.bookings.forEach(b=>conflicts(b).length&&clash.add(b.id))}
+async function log(action,ent,id,sum){try{await db.collection('audit').doc(uid()).set({ts:new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),at:Date.now(),user:me,action,ent,id,sum})}catch(e){}}
+async function save(coll,o,sum){const n=!o.id;o.id=o.id||uid();Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);await db.collection(coll).doc(o.id).set(o);log(n?'create':'update',coll,o.id,sum)}
+async function del(coll,o,sum){if(!confirm('Delete this record? This is logged in the audit history.'))return;await db.collection(coll).doc(o.id).delete();log('delete',coll,o.id,sum)}
+/* ---------- form modal ---------- */
+function form(title,fields,v,onSave,extra=''){
+ const d=$('#dlg');d.innerHTML=`<h3 style="margin:0 0 6px">${esc(title)}</h3><form id="f">${fields.map(f=>{const x=v[f.k]??f.d??'';let i;
+ if(f.t=='sel')i=`<select name="${f.k}">${opt(f.o,x)}</select>`;else if(f.t=='ta')i=`<textarea name="${f.k}" rows="2">${esc(x)}</textarea>`;
+ else if(f.t=='file')i=assets?`<input type="file" name="${f.k}">${v[f.k]?`<div class="mu">Attached: <a href="${esc(v[f.k].url)}" target="_blank">${esc(v[f.k].name)}</a></div>`:''}`:'<div class="mu">Uploads unavailable here</div>';
+ else i=`<input name="${f.k}" type="${f.t=='$'||f.t=='n'?'number':f.t||'text'}" ${f.t=='$'?'step="0.01" min="0"':f.t=='n'?'step="any" min="0"':''} value="${esc(f.t=='$'&&x!==''?(x/100).toFixed(2):x)}" ${f.r?'required':''}>`;
+ return`<label>${esc(f.l)}${f.r?' *':''}${i}</label>`}).join('')}${extra}<div id="msg"></div><div class="bar" style="margin-top:12px"><button class="p">Save</button><button type="button" id="cx">Cancel</button></div></form>`;
+ $('#cx').onclick=()=>d.close();
+ $('#f').onsubmit=async e=>{e.preventDefault();const fm=new FormData(e.target),o={...v};
+  for(const f of fields){let x=fm.get(f.k);if(f.t=='file'){const fl=x;if(fl&&fl.size&&assets){const r=await assets.upload(fl);o[f.k]={name:fl.name,url:r.url,id:r.id}}continue}
+   o[f.k]=f.t=='$'?P(x):f.t=='n'?parseFloat(x)||0:x}
+  try{const r=await onSave(o,fm);if(r===false)return;d.close()}catch(er){$('#msg').innerHTML=`<div class="warn">Could not save: ${esc(er.message||er.code||er)}</div>`}};
+ d.showModal()}
+/* ---------- helpers for tables ---------- */
+const tbl=(h,rows,empty='Nothing here yet.')=>rows.length?`<div class="sc"><table><tr>${h.map(x=>`<th class="${x[0]=='#'?'r':''}">${esc(x.replace(/^#/,''))}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${h[i][0]=='#'?'r':''}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p class="mu">${empty}</p>`;
+const btn=(a,id,l,c='s')=>`<button class="${c}" data-a="${a}" data-id="${id||''}">${l}</button>`;
+const stc=s=>({paid:'ok',completed:'ok',confirmed:'ok','partly paid':'wa',inquiry:'wa',unpaid:'er',cancelled:'er'}[s]||'');
+const tag=s=>`<span class="tag ${stc(s)}">${esc(s)}</span>`;
+const mbar=()=>`<div class="bar noprint"><label style="margin:0">Month</label><input type="month" id="mo" value="${month}"></div>`;
+/* ---------- booking / expense forms ---------- */
+function bookingForm(b){const nw=!b.id;b={status:'confirmed',hall:S.cfg.halls[0],start:'18:00',end:'23:00',...b};
+ const fl=[{k:'date',l:'Event date',t:'date',r:1},{k:'start',l:'Start time',t:'time',r:1},{k:'end',l:'End time',t:'time',r:1},{k:'hall',l:'Hall / space',t:'sel',o:S.cfg.halls},{k:'name',l:'Customer name',r:1},{k:'phone',l:'Phone',t:'tel',r:1},{k:'email',l:'Email',t:'email'},{k:'type',l:'Event type (wedding, birthday…)'},{k:'guests',l:'Expected guests',t:'n'},{k:'amount',l:'Booking amount (₹)',t:'$',r:1},{k:'extra',l:'Additional charges (₹)',t:'$'},{k:'due',l:'Balance due date',t:'date'},{k:'status',l:'Status',t:'sel',o:STAT},{k:'notes',l:'Notes',t:'ta'},{k:'doc',l:'Attach document',t:'file'}];
+ if(nw){fl.splice(11,0,{k:'adv',l:'Advance paid now (₹)',t:'$'},{k:'advm',l:'Advance method',t:'sel',o:METH})}
+ form(nw?'New booking':'Edit booking',fl,b,async(o)=>{if(o.end<=o.start){$('#msg').innerHTML='<div class="warn">End time must be after start time.</div>';return false}
+  const c=conflicts(o);if(c.length&&!confirm(`⚠ ${o.hall} is already booked on ${fd(o.date)} for: ${c.map(x=>x.name+' ('+x.start+'–'+x.end+')').join(', ')}.\nSave anyway?`))return false;
+  const adv=o.adv,am=o.advm;delete o.adv;delete o.advm;await save('bookings',o,`${o.name} · ${fd(o.date)} · ${o.hall} · ${o.status} · ${M(btot(o))}`);
+  if(adv>0)await save('payments',{kind:'in',ref:o.id,amt:adv,date:today,method:am,note:'Advance'},`Advance ${M(adv)} from ${o.name}`)})}
+function expenseForm(e){const nw=!e.id;e={date:today,category:CATS[0],unit:'kg',...e};
+ if(!S.vendors.length){alert('Add a vendor first (Vendors tab).');return}
+ const fl=[{k:'vendor',l:'Vendor',t:'sel',o:S.vendors.map(v=>[v.id,v.name])},{k:'category',l:'Category',t:'sel',o:CATS},{k:'date',l:'Purchase date',t:'date',r:1},{k:'desc',l:'Description'},{k:'qty',l:'Quantity',t:'n',r:1},{k:'unit',l:'Unit (kg, L, pcs…)'},{k:'price',l:'Price per unit (₹)',t:'$',r:1},{k:'bill',l:'Bill / receipt',t:'file'}];
+ if(nw)fl.push({k:'paid',l:'Paid now (₹, optional)',t:'$'},{k:'pm',l:'Payment method',t:'sel',o:METH});
+ form(nw?'New expense':'Edit expense',fl,e,async o=>{o.total=Math.round(o.qty*o.price);const pd=o.paid,pm=o.pm;delete o.paid;delete o.pm;
+  if(pd>o.total){$('#msg').innerHTML='<div class="warn">Paid amount exceeds the total.</div>';return false}
+  await save('expenses',o,`${vend(o.vendor)} · ${o.category} · ${o.desc||''} · ${M(o.total)}`);if(pd>0)await save('payments',{kind:'out',ref:o.id,amt:pd,date:o.date,method:pm,note:'Paid at purchase'},`Paid ${M(pd)} to ${vend(o.vendor)}`)})}
+function payForm(kind,ref){
+ const items=kind=='in'?S.bookings.filter(b=>b.status!='cancelled'&&bbal(b)>0).map(b=>[b.id,`${b.name} · ${fd(b.date)} · due ${M(bbal(b))}`]):S.expenses.filter(e=>edue(e)>0).map(e=>[e.id,`${vend(e.vendor)} · ${fd(e.date)} · due ${M(edue(e))}`]);
+ if(!items.length){alert('Nothing outstanding.');return}
+ form(kind=='in'?'Record customer payment':'Record vendor payment',[{k:'ref',l:kind=='in'?'Booking':'Expense bill',t:'sel',o:items},{k:'amt',l:'Amount (₹)',t:'$',r:1},{k:'date',l:'Payment date',t:'date',r:1},{k:'method',l:'Method',t:'sel',o:METH},{k:'note',l:'Note'}],{kind,ref,date:today},async o=>{
+  const t=kind=='in'?S.bookings.find(b=>b.id==o.ref):S.expenses.find(e=>e.id==o.ref),d=kind=='in'?bbal(t):edue(t);
+  if(o.amt<=0){$('#msg').innerHTML='<div class="warn">Enter an amount.</div>';return false}
+  if(o.amt>d&&!confirm(`Amount exceeds the outstanding ${M(d)}. Continue?`))return false;
+  await save('payments',o,`${kind=='in'?'Received':'Paid'} ${M(o.amt)} · ${o.method}`)})}
+/* ---------- views ---------- */
+const V={};
+V.Dashboard=()=>{const up=S.bookings.filter(b=>b.date>=today&&b.status!='cancelled').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)),
+ ob=S.bookings.filter(b=>b.status!='cancelled'&&bbal(b)>0),oe=S.expenses.filter(e=>edue(e)>0),r=calc(month,'cash');
+ return`<div class="grid">${[['Unpaid customer balances',M(sum(ob.map(bbal))),'er'],['Unpaid vendor bills',M(sum(oe.map(edue))),'wa'],['Received this month',M(r.inc),'ok'],['Paid out this month',M(r.exp),'']].concat(owner?[['Net this month (after salaries & rent)',M(r.net),r.net<0?'er':'ok']]:[]).map(k=>`<div class="card kpi"><span>${k[0]}</span><b class="${k[2]}">${k[1]}</b></div>`).join('')}</div>
+ ${clash.size?`<div class="warn">⚠ ${clash.size} bookings overlap in the same hall. Check the Calendar.</div>`:''}
+ <div class="card"><h3>Upcoming events</h3>${tbl(['Date','Time','Customer','Hall','Status','#Balance'],up.slice(0,8).map(b=>[fd(b.date),b.start+'–'+b.end,esc(b.name),esc(b.hall),tag(b.status),M(bbal(b))]))}</div>
+ <div class="grid"><div class="card"><h3>Customers owing</h3>${tbl(['Customer','Due on','#Balance'],ob.sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,6).map(b=>[esc(b.name),b.due?`<span class="${b.due<today?'er':''}">${fd(b.due)}</span>`:'—',M(bbal(b))]))}</div>
+ <div class="card"><h3>Vendor bills due</h3>${tbl(['Vendor','Bill date','#Due'],oe.slice(0,6).map(e=>[esc(vend(e.vendor)),fd(e.date),M(edue(e))]))}</div></div>`};
+V.Calendar=()=>{const d=cal.d,ms=d.slice(0,7)+'-01';let days,head;const dt=new Date(d+'T00:00:00Z');
+ const chip=b=>`<div class="ev ${clash.has(b.id)?'x':''} ${b.status=='cancelled'?'c':''}" data-a="eb" data-id="${b.id}" title="${esc(b.name+' · '+b.hall)}">${b.start} ${esc(b.name)}</div>`;
+ const by=x=>S.bookings.filter(b=>b.date==x).sort((a,b)=>a.start.localeCompare(b.start));
+ let body;
+ if(cal.mode=='month'){const first=new Date(ms+'T00:00:00Z'),off=(first.getUTCDay()+6)%7,st=addD(ms,-off);days=Array.from({length:42},(_,i)=>addD(st,i));if(days[35].slice(0,7)!=d.slice(0,7))days=days.slice(0,35);
+  head=first.toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
+  body=`<div class="cal">${'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(x=>`<div class="h">${x}</div>`).join('')}${days.map(x=>`<div class="day ${x==today?'t':''} ${x.slice(0,7)!=d.slice(0,7)?'o':''}" data-a="nb" data-id="${x}"><b>${+x.slice(8)}</b>${by(x).map(chip).join('')}</div>`).join('')}</div>`}
+ else{const n=cal.mode=='week'?7:1,st=cal.mode=='week'?addD(d,-((dt.getUTCDay()+6)%7)):d;days=Array.from({length:n},(_,i)=>addD(st,i));head=n>1?fd(days[0])+' – '+fd(days[6]):fd(d);
+  body=days.map(x=>`<div class="card"><b>${new Date(x+'T00:00:00Z').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'})}</b> ${btn('nb',x,'+ Book')}${by(x).map(b=>`<div class="ev ${clash.has(b.id)?'x':''} ${b.status=='cancelled'?'c':''}" style="font-size:13px;padding:4px 6px" data-a="eb" data-id="${b.id}">${b.start}–${b.end} · ${esc(b.hall)} · ${esc(b.name)} (${esc(b.type||'')}${b.guests?', '+b.guests+' guests':''}) · ${esc(b.status)}${clash.has(b.id)?' ⚠ overlap':''}</div>`).join('')||'<div class="mu">No bookings</div>'}</div>`).join('')}
+ const step=cal.mode=='month'?'m':cal.mode=='week'?7:1;
+ return`<div class="bar noprint"><button data-a="cp">‹</button><button data-a="ct">Today</button><button data-a="cn">›</button><b>${head}</b>${['day','week','month'].map(m=>`<button class="${cal.mode==m?'p':''}" data-a="cm" data-id="${m}">${m}</button>`).join('')}<button class="p" data-a="nb">+ New booking</button></div>${clash.size?'<div class="warn">⚠ Red entries are overlapping bookings in the same hall.</div>':''}${body}`};
+V.Bookings=()=>{const q=(F.bq||'').toLowerCase(),s=F.bs||'';const l=S.bookings.filter(b=>(!s||b.status==s)&&(!q||(b.name+b.phone+b.type+b.hall).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ return`<div class="bar"><input id="bq" placeholder="Search name, phone, type…" value="${esc(F.bq||'')}"><select id="bs"><option value="">All statuses</option>${opt(STAT,s)}</select><button class="p" data-a="nb">+ New booking</button></div><div class="card">${tbl(['Date','Customer','Event','Hall','Status','#Total','#Received','#Balance','Due',''],l.map(b=>[fd(b.date)+'<br><span class="mu">'+b.start+'–'+b.end+'</span>',esc(b.name)+'<br><span class="mu">'+esc(b.phone)+'</span>',esc(b.type||'')+(b.guests?` · ${b.guests}`:''),esc(b.hall)+(clash.has(b.id)?' <span class="er">⚠</span>':''),tag(b.status),M(btot(b)),M(brec(b)),M(bbal(b)),fd(b.due),btn('eb',b.id,'Edit')+(b.doc?` <a href="${esc(b.doc.url)}" target="_blank">📎</a>`:'')+' '+btn('pi',b.id,'Pay')+' '+btn('db',b.id,'✕')]))}</div>`};
+V.Vendors=()=>`<div class="bar"><button class="p" data-a="nv">+ New vendor</button></div><div class="card">${tbl(['Vendor','Phone','Category','#Billed','#Due',''],S.vendors.map(v=>{const e=S.expenses.filter(x=>x.vendor==v.id);return[esc(v.name),esc(v.phone||''),esc(v.cat||''),M(sum(e.map(x=>x.total))),M(sum(e.map(edue))),btn('ev',v.id,'Edit')+(owner?' '+btn('dv',v.id,'✕'):'')]}))}</div>`;
+V.Expenses=()=>{const f=F,q=(f.eq||'').toLowerCase();const l=S.expenses.filter(e=>(!f.ev||e.vendor==f.ev)&&(!f.ec||e.category==f.ec)&&(!f.es||est(e)==f.es)&&(!f.ef||e.date>=f.ef)&&(!f.et||e.date<=f.et)&&(!q||(e.desc+vend(e.vendor)).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ return`<div class="bar"><input id="eq" placeholder="Search" value="${esc(f.eq||'')}"><select id="ev"><option value="">All vendors</option>${opt(S.vendors.map(v=>[v.id,v.name]),f.ev)}</select><select id="ec"><option value="">All categories</option>${opt(CATS,f.ec)}</select><select id="es"><option value="">Any status</option>${opt(['unpaid','partly paid','paid'],f.es)}</select><input type="date" id="ef" value="${f.ef||''}" title="From"><input type="date" id="et" value="${f.et||''}" title="To"><button class="p" data-a="ne">+ New expense</button></div>
+ <div class="card"><b>${l.length} expenses · ${M(sum(l.map(e=>e.total)))} total · ${M(sum(l.map(edue)))} unpaid</b>${tbl(['Date','Vendor','Category','Item','Qty','#Rate','#Total','Status','#Due',''],l.map(e=>[fd(e.date),esc(vend(e.vendor)),esc(e.category),esc(e.desc||''),`${e.qty} ${esc(e.unit||'')}`,M(e.price),M(e.total),tag(est(e)),M(edue(e)),btn('ee',e.id,'Edit')+(e.bill?` <a href="${esc(e.bill.url)}" target="_blank">📎</a>`:'')+' '+(edue(e)>0?btn('po',e.id,'Pay')+' ':'')+btn('de',e.id,'✕')]))}</div>`};
+V.Payments=()=>{const ps=S.payments.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),mp=ps.filter(p=>p.date.startsWith(month)),days={};
+ mp.forEach(p=>{const d=days[p.date]=days[p.date]||{i:0,o:0};d[p.kind=='in'?'i':'o']+=p.amt});
+ const nm=p=>p.kind=='in'?esc((S.bookings.find(b=>b.id==p.ref)||{}).name||'(deleted)'):esc(vend((S.expenses.find(e=>e.id==p.ref)||{}).vendor));
+ return`${mbar()}<div class="bar"><button class="p" data-a="pi">+ Customer payment received</button><button class="p" data-a="po">+ Vendor payment made</button></div>
+ <div class="card"><h3>Cash flow · ${month}</h3>${tbl(['Day','#In','#Out','#Net'],Object.keys(days).sort().map(d=>[fd(d),M(days[d].i),M(days[d].o),M(days[d].i-days[d].o)]).concat([['<b>Month</b>','<b>'+M(sum(mp.filter(p=>p.kind=='in').map(p=>p.amt)))+'</b>','<b>'+M(sum(mp.filter(p=>p.kind=='out').map(p=>p.amt)))+'</b>','<b>'+M(sum(mp.map(p=>p.kind=='in'?p.amt:-p.amt)))+'</b>']]),'No payments this month.')}</div>
+ <div class="card"><h3>Payment history</h3>${tbl(['Date','Type','Party','Method','Note','#Amount',''],ps.slice(0,150).map(p=>[fd(p.date),p.kind=='in'?'<span class="ok">Received</span>':'<span class="wa">Paid</span>',nm(p),esc(p.method||''),esc(p.note||''),M(p.amt),btn('dp',p.id,'✕')]))}</div>`};
+V.Partners=()=>{const r=calc(month,basis),w=S.withdrawals.slice().sort((a,b)=>b.date.localeCompare(a.date)),tot=sum(S.cfg.partners.map(p=>+p.pct));
+ return`${mbar()}<div class="card"><div class="bar"><b>Profit basis:</b><select id="bas"><option value="accrual"${basis=='accrual'?' selected':''}>Events held in month vs bills dated in month</option><option value="cash"${basis=='cash'?' selected':''}>Cash received vs cash paid in month</option></select><button data-a="cfg">Edit partners / halls</button></div>
+ ${Math.abs(tot-100)>0.001?`<div class="warn">Partner percentages total ${tot}%, not 100%.</div>`:''}
+ <p>Income <b>${M(r.inc)}</b> − Expenses <b>${M(r.exp)}</b> = Net profit <b class="${r.net<0?'er':'ok'}">${M(r.net)}</b></p>${partnerTbl(r)}</div>
+ <div class="card"><div class="bar"><h3 style="margin:0">Withdrawals / distributions</h3><button class="p" data-a="nw">+ Record withdrawal</button></div>${tbl(['Date','Partner','Note','#Amount',''],w.map(x=>[fd(x.date),esc((S.cfg.partners[x.p]||{}).name||''),esc(x.note||''),M(x.amt),btn('dw',x.id,'✕')]))}</div>`};
+const partnerTbl=r=>tbl(['Partner','#Share','#Profit share','#Withdrawn (period)','#Remaining due'],r.parts.map(p=>[esc(p.name),p.pct+'%',M(p.share),M(p.wd),`<b class="${p.share-p.wd<0?'wa':''}">${M(p.share-p.wd)}</b>`]));
+function calc(m,bs){const bk=S.bookings.filter(b=>b.date.startsWith(m)),lv=bk.filter(live),ex=S.expenses.filter(e=>e.date.startsWith(m)),pm=S.payments.filter(p=>p.date.startsWith(m));
+ const inc=bs=='cash'?sum(pm.filter(p=>p.kind=='in').map(p=>p.amt)):sum(lv.map(btot)),exp=bs=='cash'?sum(pm.filter(p=>p.kind=='out').map(p=>p.amt)):sum(ex.map(e=>e.total)),net=inc-exp;
+ let left=net;const parts=S.cfg.partners.map((p,i)=>{const share=i==S.cfg.partners.length-1?left:Math.round(net*p.pct/100);left-=share;return{name:p.name,pct:p.pct,share,wd:sum(S.withdrawals.filter(w=>w.p==i&&w.date.startsWith(m)).map(w=>w.amt))}});
+ return{bk,lv,ex,pm,inc,exp,net,parts}}
+V.Report=()=>{const r=calc(month,basis),lv=r.lv,adv=sum(r.pm.filter(p=>p.kind=='in').map(p=>p.amt)),grp=(k)=>{const o={};r.ex.forEach(e=>o[k(e)]=(o[k(e)]||0)+e.total);return Object.entries(o).sort((a,b)=>b[1]-a[1])},
+ vdue=S.expenses.filter(e=>edue(e)>0);
+ return`${mbar()}<div class="bar noprint"><select id="bas"><option value="accrual"${basis=='accrual'?' selected':''}>Accrual basis</option><option value="cash"${basis=='cash'?' selected':''}>Cash basis</option></select><button class="p" data-a="pr">🖨 Print</button><button data-a="csv">⬇ Export CSV</button></div>
+ <div class="card"><h2 style="margin-top:0">Monthly report · ${new Date(month+'-01T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'})}</h2><p class="mu">Basis: ${basis=='cash'?'cash received and paid in the month':'event revenue for events held in the month, and bills dated in the month'}. All amounts in ₹ (IST).</p>
+ <h3>Bookings</h3>${tbl(['Total bookings (excl. cancelled)','#Booking revenue','#Collected this month (all bookings)','#Outstanding on this month’s events'],[[r.bk.filter(b=>b.status!='cancelled').length+` (${lv.length} confirmed/completed)`,M(sum(lv.map(btot))),M(adv),M(sum(lv.map(bbal)))]])}
+ <h3>Profit and loss</h3>${tbl(['Item','#Amount'],[['Total income',M(r.inc)],['Total expenses',M(r.exp)],['<b>Net profit</b>','<b>'+M(r.net)+'</b>']])}
+ <h3>Expenses by category</h3>${tbl(['Category','#Amount'],grp(e=>e.category).map(([k,v])=>[esc(k),M(v)]),'No expenses.')}
+ <h3>Expenses by vendor</h3>${tbl(['Vendor','#Amount'],grp(e=>vend(e.vendor)).map(([k,v])=>[esc(k),M(v)]),'No expenses.')}
+ <h3>Vendor payments due (all open bills)</h3>${tbl(['Vendor','Bill date','#Due'],vdue.map(e=>[esc(vend(e.vendor)),fd(e.date),M(edue(e))]).concat(vdue.length?[['<b>Total</b>','','<b>'+M(sum(vdue.map(edue)))+'</b>']]:[]),'No dues.')}
+ <h3>Partner profit allocation</h3>${partnerTbl(r)}</div>`};
+V.Data=()=>`<div class="card"><h3>Backup &amp; restore</h3><p class="mu">Your data is saved on the server automatically. Download a backup file regularly (weekly recommended) and keep it safe. Last backup: ${S.cfg.lastBackup?fd(S.cfg.lastBackup):'never'}.</p><div class="bar"><button class="p" data-a="bk">⬇ Download backup</button><label style="margin:0">Restore from file <input type="file" id="rs" accept=".json"></label></div></div>
+ <div class="card"><h3>Audit history</h3>${tbl(['When (IST)','Who','Action','Record','Details'],S.audit.sort((a,b)=>b.at-a.at).slice(0,100).map(a=>[esc(a.ts),esc(a.user),esc(a.action),esc(a.ent),esc(a.sum)]))}</div>`;
+/* ---------- render & events ---------- */
+function render(){calcClash();if(!owner&&OWN.includes(tab))tab='Dashboard';$('#who').textContent=db?(me||'')+' · '+(owner?'Owner':'Manager'):'';$('#nav').innerHTML=(owner?TABS:TABS.filter(t=>!OWN.includes(t))).map(t=>`<button class="${t==tab?'on':''}" data-a="tab" data-id="${t}">${t}</button>`).join('');
+ if(!db){$('#app').innerHTML='<div class="card">Please sign in.</div>';return}
+ const y=scrollY,f=document.activeElement&&document.activeElement.id;$('#app').innerHTML=V[tab]();if(f&&$('#'+f)&&$('#'+f).type!='date'){const e=$('#'+f);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}scrollTo(0,y);
+ if(!S.cfg.lastBackup||addD(S.cfg.lastBackup,7)<today){if(tab=='Dashboard')$('#app').insertAdjacentHTML('afterbegin','<div class="card wa">⚠ No backup in the last 7 days. Go to Data → Download backup.</div>')}}
+const find=(c,id)=>S[c].find(x=>x.id==id);
+const A={tab:id=>{tab=id},cp:()=>{cal.d=cal.mode=='month'?addD(cal.d.slice(0,7)+'-01',-1):addD(cal.d,cal.mode=='week'?-7:-1)},cn:()=>{cal.d=cal.mode=='month'?addD(cal.d.slice(0,7)+'-28',5).slice(0,7)+'-01':addD(cal.d,cal.mode=='week'?7:1)},ct:()=>{cal.d=today},cm:id=>{cal.mode=id},
+ nb:id=>bookingForm({date:id||cal.d}),eb:id=>bookingForm(find('bookings',id)),db:id=>del('bookings',find('bookings',id),'Booking '+find('bookings',id).name),
+ ne:()=>expenseForm({}),ee:id=>expenseForm(find('expenses',id)),de:id=>del('expenses',find('expenses',id),'Expense '+M(find('expenses',id).total)),
+ pi:id=>payForm('in',id),po:id=>payForm('out',id),dp:id=>del('payments',find('payments',id),'Payment '+M(find('payments',id).amt)),
+ nv:()=>vf({}),ev:id=>vf(find('vendors',id)),
+ nw:()=>form('Record partner withdrawal',[{k:'p',l:'Partner',t:'sel',o:S.cfg.partners.map((p,i)=>[i,p.name])},{k:'amt',l:'Amount (₹)',t:'$',r:1},{k:'date',l:'Date',t:'date',r:1},{k:'note',l:'Note'}],{date:today},async o=>{o.p=+o.p;await save('withdrawals',o,'Partner withdrawal recorded')}),
+ dw:id=>del('withdrawals',find('withdrawals',id),'Partner withdrawal'),
+ cfg:()=>{const c=S.cfg,fl=[];c.partners.forEach((p,i)=>fl.push({k:'n'+i,l:'Partner '+(i+1)+' name',r:1},{k:'p'+i,l:'Partner '+(i+1)+' share (%)',t:'n',r:1}));fl.push({k:'halls',l:'Halls / spaces (comma separated)',r:1});
+  const v={halls:c.halls.join(', ')};c.partners.forEach((p,i)=>{v['n'+i]=p.name;v['p'+i]=p.pct});
+  form('Partners & halls',fl,v,async o=>{const ps=c.partners.map((_,i)=>({name:o['n'+i],pct:+o['p'+i]})),t=sum(ps.map(p=>p.pct));if(Math.abs(t-100)>0.001){$('#msg').innerHTML=`<div class="warn">Percentages total ${t}%. They must total exactly 100%.</div>`;return false}
+   await db.collection('config').doc('main').set({...c,partners:ps,halls:o.halls.split(',').map(x=>x.trim()).filter(Boolean)});log('update','config','main','Partners/halls changed: '+ps.map(p=>p.name+' '+p.pct+'%').join(', '))})},
+ pr:()=>{try{print()}catch(e){alert('Printing is not available in this window. Use Export CSV instead.')}},
+ csv:async()=>{const r=calc(month,basis),L=[['Monthly report',month,basis],['Booking revenue',r.lv&&sum(r.lv.map(btot))/100],['Total income',r.inc/100],['Total expenses',r.exp/100],['Net profit',r.net/100],[],['Partner','Share %','Profit share','Withdrawn','Remaining']].concat(r.parts.map(p=>[p.name,p.pct,p.share/100,p.wd/100,(p.share-p.wd)/100]),[[],['Expense category','Amount']],Object.entries(r.ex.reduce((o,e)=>(o[e.category]=(o[e.category]||0)+e.total,o),{})).map(([k,v])=>[k,v/100]));
+  save2('banquet-report-'+month+'.csv',L.map(x=>x.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n'))},
+ bk:async()=>{const d={app:'banquet-manager',exported:new Date().toISOString(),cfg:S.cfg};['bookings','expenses','vendors','payments','withdrawals','audit','payroll'].forEach(k=>d[k]=S[k]);if(await save2('banquet-backup-'+today+'.json',JSON.stringify(d,null,1))){const{partners,...c}=S.cfg;await db.collection('config').doc('main').set({...c,lastBackup:today})}}};
+async function save2(name,data){if(!dl){alert('Downloads are not available here.');return false}try{await dl.save({filename:name,data});return true}catch(e){return false}}
+function vf(v){form(v.id?'Edit vendor':'New vendor',[{k:'name',l:'Vendor name',r:1},{k:'phone',l:'Phone',t:'tel'},{k:'cat',l:'Main category',t:'sel',o:CATS},{k:'notes',l:'Notes'}],v,o=>save('vendors',o,'Vendor '+o.name))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();const f=A[b.dataset.a];if(f){const p=f(b.dataset.id||undefined);if(b.dataset.a.match(/^(tab|cp|cn|ct|cm)$/))render()}});
+document.addEventListener('input',e=>{const i=e.target.id;if(i=='mo'){month=e.target.value||month;render()}else if(i=='bas'){basis=e.target.value;render()}else if(/^(bq|bs|eq|ev|ec|es|ef|et)$/.test(i)){F[i]=e.target.value;render()}});
+document.addEventListener('change',async e=>{if(e.target.id!='rs'||!e.target.files[0])return;try{const d=JSON.parse(await e.target.files[0].text());if(d.app!='banquet-manager')throw 0;if(!confirm('Restore will overwrite records with the same IDs from this backup. Continue?'))return;
+ for(const k of['bookings','expenses','vendors','payments','withdrawals','payroll'])for(const o of d[k]||[])await db.collection(k).doc(o.id).set(o);if(d.cfg){const{partners,...c}=d.cfg;await db.collection('config').doc('main').set(c);if(partners)await db.collection('owner').doc('partners').set({list:partners})}log('restore','backup','','Restored from backup '+d.exported);alert('Restore complete.')}catch(x){alert('That is not a valid backup file.')}});
+/* ---------- v2: roles, rate card, salaries ---------- */
+async function del(coll,o,sum){if(!owner){alert('Only owners can delete records. Managers: edit the record instead, or set a booking to cancelled.');return}if(!confirm('Delete this record? This is logged in the audit history.'))return;await db.collection(coll).doc(o.id).delete();log('delete',coll,o.id,sum)}
+function calc(m,bs){const bk=S.bookings.filter(b=>b.date.startsWith(m)),lv=bk.filter(live),ex=S.expenses.filter(e=>e.date.startsWith(m)),pm=S.payments.filter(p=>p.date.startsWith(m)),pr=S.payroll.filter(x=>bs=='cash'?x.date.startsWith(m):x.month==m);
+ const inc=bs=='cash'?sum(pm.filter(p=>p.kind=='in').map(p=>p.amt)):sum(lv.map(btot)),exp=(bs=='cash'?sum(pm.filter(p=>p.kind=='out').map(p=>p.amt)):sum(ex.map(e=>e.total)))+sum(pr.map(x=>x.amt)),net=inc-exp;
+ let left=net;const parts=S.cfg.partners.map((p,i)=>{const share=i==S.cfg.partners.length-1?left:Math.round(net*p.pct/100);left-=share;return{name:p.name,pct:p.pct,share,wd:sum(S.withdrawals.filter(w=>w.p==i&&w.date.startsWith(m)).map(w=>w.amt))}});
+ return{bk,lv,ex,pm,pr,inc,exp,net,parts}}
+const _R=V.Report;V.Report=()=>{const r=calc(month,basis);return _R().replace('<h3>Expenses by category</h3>','<h3>Salaries and rent</h3>'+tbl(['Type','Paid to','#Amount'],r.pr.map(x=>[esc(x.type),esc(x.name),M(x.amt)]),'None recorded.')+'<h3>Expenses by category (purchases)</h3>')};
+const _D=V.Dashboard;V.Dashboard=()=>(owner?'<div class="bar noprint"><button data-a="cfg">⚙ Settings (partners, halls, rate card, add-ons)</button></div>':'')+_D();
+V['Salaries and Rent']=()=>{const l=S.payroll.filter(x=>x.month==month).sort((a,b)=>b.date.localeCompare(a.date)),t=k=>sum(l.filter(x=>x.type==k).map(x=>x.amt));
+ return`${mbar()}<div class="bar"><button class="p" data-a="np">+ Add salary / rent</button></div><div class="card"><b>${month}: Salaries ${M(t('Salary'))} · Rent ${M(t('Rent'))} · Other ${M(t('Other'))} · Total ${M(sum(l.map(x=>x.amt)))}</b>${tbl(['Type','Paid to','Paid on','Method','Note','#Amount',''],l.map(x=>[tag(x.type),esc(x.name),fd(x.date),esc(x.method||''),esc(x.note||''),M(x.amt),btn('ep',x.id,'Edit')+' '+btn('dpy',x.id,'✕')]),'No salary or rent entries for this month.')}</div>`};
+function pf(x){form(x.id?'Edit entry':'Add salary / rent',[{k:'type',l:'Type',t:'sel',o:['Salary','Rent','Other']},{k:'name',l:'Paid to (staff name / landlord)',r:1},{k:'month',l:'For month',t:'month',r:1},{k:'amt',l:'Amount (₹)',t:'$',r:1},{k:'date',l:'Date paid',t:'date',r:1},{k:'method',l:'Method',t:'sel',o:METH},{k:'note',l:'Note'}],{month,date:today,...x},o=>save('payroll',o,`${o.type} entry for ${o.month}`))}
+const addAO=(n='',a='')=>$('#ao').insertAdjacentHTML('beforeend',`<div class="two"><input name="an" list="al" placeholder="Add-on, e.g. Photography" value="${esc(n)}"><input name="aa" type="number" step="0.01" min="0" placeholder="₹ amount" value="${a}"></div>`);
+Object.assign(A,{np:()=>pf({}),ep:id=>pf(find('payroll',id)),dpy:id=>del('payroll',find('payroll',id),'Salary/rent entry'),ao:()=>addAO(),
+ cfg:()=>{const c=S.cfg,fl=[],v={halls:c.halls.join(', '),rates:c.rates.join(', '),addons:(c.addons||[]).join(', ')};c.partners.forEach((p,i)=>{fl.push({k:'n'+i,l:'Partner '+(i+1)+' name',r:1},{k:'p'+i,l:'Partner '+(i+1)+' share (%)',t:'n',r:1});v['n'+i]=p.name;v['p'+i]=p.pct});
+  fl.push({k:'halls',l:'Halls (comma separated)',r:1},{k:'rates',l:'Rate card, ₹ per plate (comma separated)',r:1},{k:'addons',l:'Add-on services (comma separated)'});
+  form('Settings',fl,v,async o=>{const ps=c.partners.map((_,i)=>({name:o['n'+i],pct:+o['p'+i]})),t=sum(ps.map(p=>p.pct));if(Math.abs(t-100)>0.001){$('#msg').innerHTML=`<div class="warn">Percentages total ${t}%. They must total exactly 100%.</div>`;return false}
+   const cl=s=>o[s].split(',').map(x=>x.trim()).filter(Boolean);await db.collection('owner').doc('partners').set({list:ps});await db.collection('config').doc('main').set({halls:cl('halls'),rates:cl('rates').map(Number).filter(x=>x>0),addons:cl('addons'),lastBackup:c.lastBackup||'',cats:CATS.slice()});log('update','config','main','Settings changed')})}});
+function bookingForm(b){const nw=!b.id;b={status:'confirmed',hall:S.cfg.halls[0],start:'18:00',end:'23:00',...b};
+ const fl=[{k:'date',l:'Event date',t:'date',r:1},{k:'start',l:'Start time',t:'time',r:1},{k:'end',l:'End time',t:'time',r:1},{k:'hall',l:'Hall / space',t:'sel',o:S.cfg.halls},{k:'name',l:'Customer name',r:1},{k:'phone',l:'Phone',t:'tel',r:1},{k:'email',l:'Email',t:'email'},{k:'type',l:'Event type (wedding, birthday…)'},{k:'guests',l:'Total guests',t:'n',r:1},{k:'nv',l:'Non-veg guests (rest are veg)',t:'n'},{k:'vr',l:'Veg rate per plate (₹)',t:'$'},{k:'nr',l:'Non-veg rate per plate (₹)',t:'$'},{k:'amount',l:'Final agreed price (₹), confirmed with customer',t:'$',r:1}];
+ if(nw)fl.push({k:'adv',l:'Advance paid now (₹)',t:'$'},{k:'advm',l:'Advance method',t:'sel',o:METH});
+ fl.push({k:'due',l:'Pending balance to be paid by (before event)',t:'date'},{k:'status',l:'Status',t:'sel',o:STAT},{k:'notes',l:'Notes',t:'ta'},{k:'doc',l:'Attach document',t:'file'});
+ const rows=(b.addons||[]).concat([{n:'',a:''}]).map(x=>`<div class="two"><input name="an" list="al" placeholder="Add-on, e.g. Photography" value="${esc(x.n)}"><input name="aa" type="number" step="0.01" min="0" placeholder="₹ amount" value="${x.a?(x.a/100).toFixed(2):''}"></div>`).join('');
+ const ex=`<div class="card" style="margin-top:10px"><b>Additional charges (add-ons)</b><div class="mu">Photography, car entrance, decoration…</div><div id="ao">${rows}</div><button type="button" class="s" data-a="ao">+ Add another</button><datalist id="al">${(S.cfg.addons||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="rl">${S.cfg.rates.map(r=>`<option value="${r}">`).join('')}</datalist></div><div id="tot" class="card"></div>`;
+ form(nw?'New booking':'Edit booking',fl,b,async(o,fm)=>{const an=fm.getAll('an'),aa=fm.getAll('aa');o.addons=an.map((n,i)=>({n:n.trim(),a:P(aa[i])})).filter(x=>x.n&&x.a>0);o.extra=sum(o.addons.map(x=>x.a));
+  if(o.end<=o.start){$('#msg').innerHTML='<div class="warn">End time must be after start time.</div>';return false}
+  if(o.nv>o.guests){$('#msg').innerHTML='<div class="warn">Non-veg guests cannot be more than total guests.</div>';return false}
+  o.veg=o.guests-o.nv;o.due=o.due||o.date;const c=conflicts(o);if(c.length&&!confirm(`⚠ ${o.hall} is already booked on ${fd(o.date)} for: ${c.map(x=>x.name+' ('+x.start+'–'+x.end+')').join(', ')}.\nSave anyway?`))return false;
+  const adv=o.adv,am=o.advm;delete o.adv;delete o.advm;await save('bookings',o,`${o.name} · ${fd(o.date)} · ${o.hall} · ${o.status} · ${M(btot(o))}`);
+  if(adv>0)await save('payments',{kind:'in',ref:o.id,amt:adv,date:today,method:am,note:'Advance'},`Advance ${M(adv)} from ${o.name}`)},ex);
+ const d=$('#dlg'),q=n=>d.querySelector(`[name=${n}]`);q('vr').setAttribute('list','rl');q('nr').setAttribute('list','rl');
+ $('#f').insertAdjacentHTML('afterbegin','<div id="avail" class="card"></div>');q('nr').closest('label').insertAdjacentHTML('afterend','<div id="calc" class="mu"></div>');
+ let touched=!!b.amount;
+ const upd=ev=>{if(!q('vr'))return;if(ev&&ev.target&&ev.target.name=='amount')touched=true;const g=+q('guests').value||0,nv=Math.min(+q('nv').value||0,g),vg=g-nv,food=vg*P(q('vr').value)+nv*P(q('nr').value);
+  $('#calc').textContent=`Veg ${vg} × ${M(P(q('vr').value))} + Non-veg ${nv} × ${M(P(q('nr').value))} = ${M(food)} (menu total)`;if(!touched&&food)q('amount').value=(food/100).toFixed(2);
+  const ao=sum([...d.querySelectorAll('[name=aa]')].map(i=>P(i.value))),pr=P(q('amount').value),tot=pr+ao,paid=nw?P(q('adv').value):brec(b);
+  $('#tot').innerHTML=`Price ${M(pr)} + add-ons ${M(ao)} = <b>Total ${M(tot)}</b><br>${nw?'Advance':'Received so far'} ${M(paid)} · <b>Balance ${M(tot-paid)}</b>`;
+  const c=conflicts({id:b.id,date:q('date').value,hall:q('hall').value,start:q('start').value,end:q('end').value,status:q('status').value});
+  $('#avail').innerHTML=c.length?`<span class="er">⚠ ${esc(q('hall').value)} is already booked: ${esc(c.map(x=>x.name+' '+x.start+'–'+x.end).join(', '))}</span>`:`<span class="ok">✓ ${esc(q('hall').value)} is free for this date and time</span>`};
+ d.oninput=upd;d.onchange=upd;upd()}
+const _V=V.Vendors;V.Vendors=()=>(owner?'<div class="bar noprint"><button data-a="cats">⚙ Manage categories</button></div>':'')+_V();
+Object.assign(A,{dv:id=>{const v=find('vendors',id),n=S.expenses.filter(e=>e.vendor==id).length;if(n)return alert(v.name+' has '+n+' expense bill(s), so it cannot be deleted. Delete those bills first, or keep the vendor.');del('vendors',v,'Vendor '+v.name)},
+ cats:()=>{if(!owner)return;form('Vendor / expense categories',[{k:'cats',l:'Categories (comma separated)',r:1}],{cats:CATS.join(', ')},async o=>{const l=[];o.cats.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!l.some(y=>y.toLowerCase()==x.toLowerCase()))l.push(x)});
+  if(!l.length){$('#msg').innerHTML='<div class="warn">Enter at least one category.</div>';return false}
+  const{partners,...c}=S.cfg;await db.collection('config').doc('main').set({...c,cats:l});log('update','config','main','Categories changed')},'<p class="mu">Removing a category does not change old vendors or bills that already use it.</p>')}});
+/* ---------- boot ---------- */
+(async()=>{try{const u=await claude.use('user');if(u){const m=await u.me();me=m.name||m.id||'user';owner=!!(await u.canEdit()||await u.isOwner())}db=await claude.use('db');assets=await claude.use('assets');dl=await claude.use('downloads')}catch(e){}
+ render();if(!db)return;let t=0;
+ ['bookings','expenses','vendors','payments'].concat(owner?['withdrawals','audit','payroll']:[]).forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>d.data());render()},er=>{$('#app').innerHTML=`<div class="warn">Could not load data (${esc(er.code)}).</div>`}));
+ db.collection('config').doc('main').onSnapshot(s=>{if(s.exists){const d=s.data();delete d.partners;if(d.cats&&d.cats.length)CATS.splice(0,CATS.length,...d.cats);S.cfg={...S.cfg,...d}}render()});if(owner)db.collection('owner').doc('partners').onSnapshot(s=>{if(s.exists)S.cfg.partners=s.data().list;render()});
+})();
+</script></body></html>
